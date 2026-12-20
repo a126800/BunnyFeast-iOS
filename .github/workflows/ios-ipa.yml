@@ -1,0 +1,56 @@
+name: Unsigned iOS IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unsigned-ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Restore split engine and game assets
+        run: python3 scripts/restore_large_assets.py
+
+      - name: Verify restored asset bytes
+        run: python3 scripts/verify_large_assets.py
+
+      - name: Build unsigned iOS app
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project BunnyFeast_iOS.xcodeproj \
+            -scheme BunnyFeast_iOS \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY= \
+            build
+          app="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/BunnyFeast_iOS.app"
+          test -d "$app"
+          test -s "$app/Info.plist"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload" output
+          ditto "$app" "$RUNNER_TEMP/ipa/Payload/BunnyFeast_iOS.app"
+          (cd "$RUNNER_TEMP/ipa" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/output/BunnyFeast-unsigned.ipa" Payload)
+          test -s output/BunnyFeast-unsigned.ipa
+          shasum -a 256 output/BunnyFeast-unsigned.ipa | tee output/SHA256SUMS.txt
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: BunnyFeast-Unsigned-IPA
+          path: output/
+          if-no-files-found: error
+          retention-days: 14

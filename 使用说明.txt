@@ -1,0 +1,12 @@
+﻿BunnyFeast 苹果版（iOS）工程说明
+
+这个文件夹里是 Godot 导出的 Xcode 工程，不是能直接装的 ipa。Windows 电脑做不出 ipa，必须在 Mac 上用 Xcode 打开再打包。
+
+步骤：
+1. 整个「BunnyFeast_苹果版_用Mac的Xcode打开」文件夹一起解压到 Mac（不要只拿其中几个文件，工程引用了同目录下的 xcframework 和 pck）。
+2. 双击 BunnyFeast_iOS.xcodeproj 用 Xcode 打开。
+3. 选中工程 → Signing & Capabilities：Team 选你的 Apple ID；Bundle Identifier 改成没人用过的，例如 com.你的名字.bunnyfeast。
+4. 连上 iPhone，选真机，点 Run（▶）即可安装。首次安装需在手机「设置-通用-VPN与设备管理」里信任开发者。
+5. 要发给别人，用 Product → Archive 导出 ipa，再走 TestFlight 或企业签名分发。
+
+注意：免费 Apple ID 签名 7 天后失效，重新用 Xcode Run 一次即可续期。

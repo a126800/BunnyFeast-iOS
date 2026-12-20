@@ -1,0 +1,11 @@
+.DS_Store
+build/
+DerivedData/
+*.xcarchive/
+*.ipa
+*.mobileprovision
+*.p12
+__pycache__/
+BunnyFeast_iOS.pck
+BunnyFeast_iOS.xcframework/ios-arm64/libgodot.a
+BunnyFeast_iOS.xcframework/ios-arm64_x86_64-simulator/libgodot.a
